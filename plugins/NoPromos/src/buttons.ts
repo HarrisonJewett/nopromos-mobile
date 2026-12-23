@@ -15,7 +15,7 @@ import { getAssetByID } from "@vendetta/ui/assets";
 import { record } from "./filter";
 
 const LABEL_PROPS = ["accessibilityLabel", "label", "title", "text"];
-const ICON_PROPS = ["icon", "source", "iconSource"];
+const ICON_PROPS = ["icon", "source", "iconSource", "IconComponent", "Icon"];
 
 const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
 /** "Shop Menu" / "Quests button" / "Shop tab" all compare as "shop" / "quests". */
@@ -59,8 +59,45 @@ function iconNames(props: any): string[] {
         const v = props[k];
         if (typeof v === "number") out.push(assetName(v));
         else if (typeof v?.props?.source === "number") out.push(assetName(v.props.source));
+        else if (typeof v === "function") out.push(norm(v.displayName ?? v.name ?? ""));
+        else if (typeof v?.type === "function") out.push(norm(v.type.displayName ?? v.type.name ?? ""));
     }
     return out.filter(Boolean);
+}
+
+/*
+ * Find mode: report any element that mentions one of the configured names, in
+ * any prop, its component name or its icon, with or without an onPress. This
+ * finds buttons whose label and tap handler live somewhere name matching can't see.
+ */
+const found = new Set<string>();
+
+function typeName(t: any): string {
+    if (typeof t === "string") return t;
+    return t?.displayName ?? t?.name ?? t?.type?.displayName ?? t?.type?.name ?? t?.render?.name ?? "?";
+}
+
+function findScan(type: any, props: any) {
+    if (found.size >= 40 || names.length === 0) return;
+    const tn = typeName(type);
+    const hits: string[] = [];
+
+    const tnn = norm(tn);
+    if (names.some(n => tnn.includes(n))) hits.push(`component`);
+    if (props) {
+        for (const k in props) {
+            const v = props[k];
+            if (typeof v === "string" && v.length <= 60 && names.includes(normLabel(v))) hits.push(`${k}="${v}"`);
+        }
+        if (iconNames(props).some(i => names.some(n => i.includes(n)))) hits.push("icon");
+    }
+    if (hits.length === 0) return;
+
+    const keys = props ? Object.keys(props).filter(k => k !== "children").slice(0, 8).join(",") : "";
+    const entry = `${tn} [${hits.join(" ")}] props: ${keys}${props && typeof props.onPress === "function" ? " (tappable)" : ""}`;
+    if (found.has(entry)) return;
+    found.add(entry);
+    record("find", entry, false);
 }
 
 interface Verdict { hide: boolean; label: string; }
@@ -109,6 +146,7 @@ export function patchButtons(unpatches: (() => unknown)[]) {
 
     const hook = (args: any[], ret: any) => {
         try {
+            if (storage.findMode) findScan(args[0], args[1]);
             const v = inspect(args[1]);
             if (!v) return ret;
             if (v.hide) return null;

@@ -44,6 +44,7 @@ export default () => {
                     value={storage.buttonNames}
                     onChange={(v: string) => { storage.buttonNames = v; refreshButtonNames(); }}
                 />
+                <Switch k="findMode" label="Find elements by name" sub="Lists any element that mentions a name above, even ones that aren't normal buttons. Turns itself off when Discord restarts." />
                 <Switch k="logButtons" label="Log button taps" sub="Each button you tap shows up in Recent with its name. Turns itself off when Discord restarts." />
             </FormSection>
 

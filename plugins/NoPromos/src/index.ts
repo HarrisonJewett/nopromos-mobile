@@ -140,6 +140,7 @@ export default {
         initStorage();
         // Button logging only lasts until the next restart, so it can never get stuck on.
         storage.logButtons = false;
+        storage.findMode = false;
         for (const o of OPENERS) {
             try { patchOpener(o); } catch (e) { logger.error(`Patching ${o.fn} failed`, e); }
         }
