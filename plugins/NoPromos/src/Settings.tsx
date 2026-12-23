@@ -44,7 +44,7 @@ export default () => {
                     value={storage.buttonNames}
                     onChange={(v: string) => { storage.buttonNames = v; refreshButtonNames(); }}
                 />
-                <Switch k="logButtons" label="Log button names" sub="Lists the first 40 button labels you see in Recent. Turns itself off when Discord restarts." />
+                <Switch k="logButtons" label="Log button taps" sub="Each button you tap shows up in Recent with its name. Turns itself off when Discord restarts." />
             </FormSection>
 
             <FormSection title="Feedback">

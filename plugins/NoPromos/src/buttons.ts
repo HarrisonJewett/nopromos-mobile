@@ -18,10 +18,17 @@ const LABEL_PROPS = ["accessibilityLabel", "label", "title", "text"];
 const ICON_PROPS = ["icon", "source", "iconSource"];
 
 const norm = (s: string) => s.toLowerCase().replace(/[^a-z0-9]/g, "");
+/** "Shop Menu" / "Quests button" / "Shop tab" all compare as "shop" / "quests". */
+const SUFFIX = /(menu|button|tab|icon)$/;
+const normLabel = (s: string) => {
+    const n = norm(s);
+    const stripped = n.replace(SUFFIX, "");
+    return stripped || n;
+};
 
 let names: string[] = [];
 function refreshNames() {
-    names = String(storage.buttonNames ?? "").split(",").map(norm).filter(Boolean);
+    names = String(storage.buttonNames ?? "").split(",").map(normLabel).filter(Boolean);
 }
 
 const assetNameCache = new Map<number, string>();
@@ -56,28 +63,39 @@ function iconNames(props: any): string[] {
     return out.filter(Boolean);
 }
 
-const loggedLabels = new Set<string>();
+interface Verdict { hide: boolean; label: string; }
 
-function shouldHide(props: any): boolean {
-    if (!props || typeof props.onPress !== "function") return false;
+function inspect(props: any): Verdict | null {
+    if (!props || typeof props.onPress !== "function") return null;
 
     const texts: string[] = [];
     for (const k of LABEL_PROPS) if (typeof props[k] === "string") texts.push(props[k]);
     collectText(props.children, texts, 3);
     const icons = iconNames(props);
+    const label = texts[0] ?? (icons[0] ? `icon:${icons[0]}` : "(no label)");
 
-    if (storage.logButtons) {
-        const label = texts[0] ?? (icons[0] ? `icon:${icons[0]}` : "");
-        if (label && !loggedLabels.has(label) && loggedLabels.size < 40) {
-            loggedLabels.add(label);
-            record("button", label, false);
-        }
+    let hide = false;
+    if (storage.hideButtons && names.length > 0) {
+        hide = texts.some(t => names.includes(normLabel(t)))
+            || icons.some(i => names.some(n => i.includes(n)));
     }
+    return { hide, label };
+}
 
-    if (!storage.hideButtons || names.length === 0) return false;
-    if (texts.some(t => names.includes(norm(t)))) return true;
-    if (icons.some(i => names.some(n => i.includes(n)))) return true;
-    return false;
+/** With logging on, wrap onPress so a tap records the button's label. */
+function withPressLogging(el: any, label: string) {
+    const orig = el?.props?.onPress;
+    if (typeof orig !== "function") return el;
+    return {
+        ...el,
+        props: {
+            ...el.props,
+            onPress: (...a: any[]) => {
+                try { record("tap", label, false); } catch { /* ignore */ }
+                return orig(...a);
+            },
+        },
+    };
 }
 
 export function patchButtons(unpatches: (() => unknown)[]) {
@@ -91,7 +109,10 @@ export function patchButtons(unpatches: (() => unknown)[]) {
 
     const hook = (args: any[], ret: any) => {
         try {
-            if (shouldHide(args[1])) return null;
+            const v = inspect(args[1]);
+            if (!v) return ret;
+            if (v.hide) return null;
+            if (storage.logButtons) return withPressLogging(ret, v.label);
         } catch { /* never break rendering */ }
         return ret;
     };
