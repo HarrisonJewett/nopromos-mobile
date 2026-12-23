@@ -3,6 +3,7 @@ import { storage } from "@vendetta/plugin";
 import { useProxy } from "@vendetta/storage";
 import { Forms, General } from "@vendetta/ui/components";
 
+import { refreshButtonNames } from "./buttons";
 import { SeenEntry } from "./filter";
 
 const { FormSection, FormSwitchRow, FormInput, FormRow, FormText, FormDivider } = Forms;
@@ -33,6 +34,17 @@ export default () => {
                 <Switch k="blockModals" label="Promo modals" sub="Full-screen announcements and upsells" />
                 <Switch k="hideSettings" label="Promo rows in Settings" sub="Nitro, Shop, Orbs, Quests and similar entries. Changes apply after restarting Discord." />
                 <Switch k="starveQuests" label="Hide Quests entirely" sub="Stops Discord loading Quests, so no cards, badges or prompts" />
+            </FormSection>
+
+            <FormSection title="Profile buttons">
+                <Switch k="hideButtons" label="Hide buttons by name" sub="Removes buttons like Quests and Shop on your profile" />
+                <FormInput
+                    title="Button names to hide (comma-separated)"
+                    placeholder="Quests, Shop"
+                    value={storage.buttonNames}
+                    onChange={(v: string) => { storage.buttonNames = v; refreshButtonNames(); }}
+                />
+                <Switch k="logButtons" label="Log button names" sub="Lists the label of every button you see in Recent, so you can find the exact name to hide" />
             </FormSection>
 
             <FormSection title="Feedback">

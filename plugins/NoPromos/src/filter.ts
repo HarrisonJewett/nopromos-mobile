@@ -36,6 +36,9 @@ export function initStorage() {
     storage.blockModals ??= true;
     storage.starveQuests ??= true;
     storage.hideSettings ??= true;
+    storage.hideButtons ??= true;
+    storage.buttonNames ??= "Quests, Shop";
+    storage.logButtons ??= false;
     storage.notifyBlocked ??= true;
     storage.logAll ??= false;
     storage.extraBlock ??= "";

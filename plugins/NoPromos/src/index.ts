@@ -6,6 +6,7 @@ import { storage } from "@vendetta/plugin";
 import { showToast } from "@vendetta/ui/toasts";
 
 import { initStorage, record, shouldBlock, shouldHideSetting } from "./filter";
+import { patchButtons } from "./buttons";
 import Settings from "./Settings";
 
 type Unpatch = () => unknown;
@@ -142,6 +143,7 @@ export default {
         }
         try { patchDispatcher(); } catch (e) { logger.error("Patching dispatcher failed", e); }
         try { patchSettings(); } catch (e) { logger.error("Patching settings failed", e); }
+        try { patchButtons(unpatches); } catch (e) { logger.error("Patching buttons failed", e); }
     },
     onUnload() {
         for (const u of unpatches.splice(0)) {
