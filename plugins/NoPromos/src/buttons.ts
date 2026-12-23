@@ -68,7 +68,7 @@ function shouldHide(props: any): boolean {
 
     if (storage.logButtons) {
         const label = texts[0] ?? (icons[0] ? `icon:${icons[0]}` : "");
-        if (label && !loggedLabels.has(label) && loggedLabels.size < 200) {
+        if (label && !loggedLabels.has(label) && loggedLabels.size < 40) {
             loggedLabels.add(label);
             record("button", label, false);
         }

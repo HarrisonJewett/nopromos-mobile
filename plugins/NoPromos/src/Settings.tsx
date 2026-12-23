@@ -44,7 +44,7 @@ export default () => {
                     value={storage.buttonNames}
                     onChange={(v: string) => { storage.buttonNames = v; refreshButtonNames(); }}
                 />
-                <Switch k="logButtons" label="Log button names" sub="Lists the label of every button you see in Recent, so you can find the exact name to hide" />
+                <Switch k="logButtons" label="Log button names" sub="Lists the first 40 button labels you see in Recent. Turns itself off when Discord restarts." />
             </FormSection>
 
             <FormSection title="Feedback">

@@ -77,9 +77,31 @@ export function shouldHideSetting(key: unknown): boolean {
 
 const MAX_SEEN = 40;
 
-export function record(via: string, key: string, blocked: boolean) {
-    const seen: SeenEntry[] = storage.seen ?? [];
-    seen.unshift({ time: Date.now(), via, key, blocked });
+/*
+ * record() can be called while Discord is drawing the screen, and writing to
+ * plugin storage then is expensive and can re-render things mid-draw. So entries
+ * are queued in memory and written in one batch shortly afterwards.
+ */
+let queue: SeenEntry[] = [];
+let flushTimer: ReturnType<typeof setTimeout> | null = null;
+
+function flush() {
+    flushTimer = null;
+    if (queue.length === 0) return;
+    const seen: SeenEntry[] = [...queue.reverse(), ...(storage.seen ?? [])];
+    queue = [];
     if (seen.length > MAX_SEEN) seen.length = MAX_SEEN;
     storage.seen = seen;
+}
+
+export function record(via: string, key: string, blocked: boolean) {
+    queue.push({ time: Date.now(), via, key, blocked });
+    if (queue.length > MAX_SEEN) queue.shift();
+    if (!flushTimer) flushTimer = setTimeout(flush, 1000);
+}
+
+export function cancelRecord() {
+    if (flushTimer) clearTimeout(flushTimer);
+    flushTimer = null;
+    queue = [];
 }

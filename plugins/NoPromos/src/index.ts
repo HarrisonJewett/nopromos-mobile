@@ -5,7 +5,7 @@ import { before, instead } from "@vendetta/patcher";
 import { storage } from "@vendetta/plugin";
 import { showToast } from "@vendetta/ui/toasts";
 
-import { initStorage, record, shouldBlock, shouldHideSetting } from "./filter";
+import { cancelRecord, initStorage, record, shouldBlock, shouldHideSetting } from "./filter";
 import { patchButtons } from "./buttons";
 import Settings from "./Settings";
 
@@ -138,6 +138,8 @@ function patchSettings() {
 export default {
     onLoad() {
         initStorage();
+        // Button logging only lasts until the next restart, so it can never get stuck on.
+        storage.logButtons = false;
         for (const o of OPENERS) {
             try { patchOpener(o); } catch (e) { logger.error(`Patching ${o.fn} failed`, e); }
         }
@@ -146,6 +148,7 @@ export default {
         try { patchButtons(unpatches); } catch (e) { logger.error("Patching buttons failed", e); }
     },
     onUnload() {
+        cancelRecord();
         for (const u of unpatches.splice(0)) {
             try { u(); } catch { /* ignore */ }
         }
