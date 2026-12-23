@@ -69,6 +69,9 @@ export default () => {
             </FormSection>
 
             <FormSection title={`Recent (${seen.length})`}>
+                {seen.length > 0 && (
+                    <FormRow label="Clear list" onPress={() => (storage.seen = [])} />
+                )}
                 {seen.length === 0 ? (
                     <FormText style={{ padding: 16 }}>Nothing yet.</FormText>
                 ) : (
@@ -81,9 +84,6 @@ export default () => {
                             {i < seen.length - 1 && <FormDivider />}
                         </React.Fragment>
                     ))
-                )}
-                {seen.length > 0 && (
-                    <FormRow label="Clear list" onPress={() => (storage.seen = [])} />
                 )}
             </FormSection>
         </ScrollView>

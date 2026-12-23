@@ -100,6 +100,14 @@ function findScan(type: any, props: any) {
     record("find", entry, false);
 }
 
+/*
+ * Replacement for hidden elements. Revenge's patcher keeps the original return
+ * value when an after-hook returns null (it uses `??`), so instead of null we
+ * hand back the same element pointed at a component that renders nothing.
+ */
+function Nothing() { return null; }
+const hidden = (el: any) => (el && typeof el === "object" ? { ...el, type: Nothing, ref: null, props: {} } : el);
+
 interface Verdict { hide: boolean; label: string; }
 
 function inspect(props: any): Verdict | null {
@@ -149,7 +157,7 @@ export function patchButtons(unpatches: (() => unknown)[]) {
             if (storage.findMode) findScan(args[0], args[1]);
             const v = inspect(args[1]);
             if (!v) return ret;
-            if (v.hide) return null;
+            if (v.hide) return hidden(ret);
             if (storage.logButtons) return withPressLogging(ret, v.label);
         } catch { /* never break rendering */ }
         return ret;
