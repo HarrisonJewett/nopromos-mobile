@@ -4,7 +4,7 @@ Blocks promotional pop-ups: Nitro offers, Quest promos, Orbs and Shop announceme
 
 ## How it works
 
-Discord's app opens pop-ups through a few shared functions (bottom sheets, alerts and modals), and each pop-up has a name such as `PremiumUpsellActionSheet`. NoPromos intercepts those functions and drops any pop-up whose name contains a promo word (`premium`, `nitro`, `upsell`, `quest`, `orbs`, `shop`, `promo` and so on; the full list is in `src/filter.ts`). It also stops Discord loading your Quests at all, so no quest content can show up.
+Discord's app opens pop-ups through a few shared functions (bottom sheets, alerts and modals), and each pop-up has a name such as `PremiumUpsellActionSheet`. NoPromos intercepts those functions and drops any pop-up whose name contains a promo word (`premium`, `nitro`, `upsell`, `quest`, `orbs`, `shop`, `promo` and so on; the full list is in `src/filter.ts`). It also stops Discord loading your Quests at all, so no quest content can show up, and it removes promo rows (Nitro, Shop, Orbs, Quests and similar) from the Settings screen.
 
 ## Install
 

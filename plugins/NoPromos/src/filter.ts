@@ -11,6 +11,15 @@ export const DEFAULT_BLOCK = [
     "referral", "boostupsell",
 ];
 
+/**
+ * Settings rows are identified by keys like "PREMIUM" or "COLLECTIBLES_SHOP".
+ * Rows whose key contains one of these words are removed from the settings screen.
+ */
+export const DEFAULT_SETTINGS_HIDE = [
+    "premium", "nitro", "shop", "collectible", "orbs", "quest",
+    "perk", "upsell", "referral", "storefront",
+];
+
 /** Names containing these are never blocked, even if they match above. */
 export const DEFAULT_ALLOW: string[] = [];
 
@@ -26,6 +35,7 @@ export function initStorage() {
     storage.blockAlerts ??= true;
     storage.blockModals ??= true;
     storage.starveQuests ??= true;
+    storage.hideSettings ??= true;
     storage.notifyBlocked ??= true;
     storage.logAll ??= false;
     storage.extraBlock ??= "";
@@ -51,6 +61,15 @@ export function shouldBlock(key: unknown): boolean {
     if (allow.some(w => k.includes(w))) return false;
     const block = [...DEFAULT_BLOCK, ...splitList(storage.extraBlock)];
     return block.some(w => k.includes(w));
+}
+
+export function shouldHideSetting(key: unknown): boolean {
+    if (typeof key !== "string" || !key) return false;
+    const k = normalize(key);
+    const allow = [...DEFAULT_ALLOW, ...splitList(storage.extraAllow)];
+    if (allow.some(w => k.includes(w))) return false;
+    const hide = [...DEFAULT_SETTINGS_HIDE, ...splitList(storage.extraBlock)];
+    return hide.some(w => k.includes(w));
 }
 
 const MAX_SEEN = 40;

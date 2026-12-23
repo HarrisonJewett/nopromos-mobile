@@ -31,12 +31,13 @@ export default () => {
                 <Switch k="blockSheets" label="Promo bottom sheets" sub="Nitro offers, Quest and Shop sheets" />
                 <Switch k="blockAlerts" label="Promo alerts" sub="Pop-up dialogs with a promotional name" />
                 <Switch k="blockModals" label="Promo modals" sub="Full-screen announcements and upsells" />
+                <Switch k="hideSettings" label="Promo rows in Settings" sub="Nitro, Shop, Orbs, Quests and similar entries. Changes apply after restarting Discord." />
                 <Switch k="starveQuests" label="Hide Quests entirely" sub="Stops Discord loading Quests, so no cards, badges or prompts" />
             </FormSection>
 
             <FormSection title="Feedback">
                 <Switch k="notifyBlocked" label="Toast when something is blocked" />
-                <Switch k="logAll" label="Log everything" sub="Toast and list every pop-up name, blocked or not. Use this to find one that slips through." />
+                <Switch k="logAll" label="Log everything" sub="Toast and list every pop-up name and settings key, blocked or not. Use this to find one that slips through." />
             </FormSection>
 
             <FormSection title="Custom words (comma-separated)">

@@ -1,11 +1,11 @@
 import { logger } from "@vendetta";
 import { findByProps } from "@vendetta/metro";
 import { FluxDispatcher } from "@vendetta/metro/common";
-import { instead } from "@vendetta/patcher";
+import { before, instead } from "@vendetta/patcher";
 import { storage } from "@vendetta/plugin";
 import { showToast } from "@vendetta/ui/toasts";
 
-import { initStorage, record, shouldBlock } from "./filter";
+import { initStorage, record, shouldBlock, shouldHideSetting } from "./filter";
 import Settings from "./Settings";
 
 type Unpatch = () => unknown;
@@ -91,6 +91,49 @@ function patchDispatcher() {
     );
 }
 
+/**
+ * Settings screen: Discord builds it with createList({ sections: [{ settings: [KEYS] }] }).
+ * Remove promo keys in place (same arrays, so Revenge's own section still gets added).
+ */
+const loggedSettingKeys = new Set<string>();
+
+function filterSections(sections: any[]) {
+    for (const section of sections) {
+        const keys = section?.settings;
+        if (!Array.isArray(keys)) continue;
+        for (let i = keys.length - 1; i >= 0; i--) {
+            const key = keys[i];
+            const hide = shouldHideSetting(key);
+            if (storage.logAll && typeof key === "string" && !loggedSettingKeys.has(key)) {
+                loggedSettingKeys.add(key);
+                record("setting", key, hide);
+            }
+            if (hide) keys.splice(i, 1);
+        }
+    }
+    // Drop sections we emptied (keep sections that were empty to begin with).
+    for (let i = sections.length - 1; i >= 0; i--) {
+        if (Array.isArray(sections[i]?.settings) && sections[i].settings.length === 0) sections.splice(i, 1);
+    }
+}
+
+function patchSettings() {
+    let listModule: any;
+    try { listModule = findByProps("createList"); } catch { /* not found */ }
+    if (!listModule?.createList) {
+        logger.warn("Couldn't find createList; settings rows won't be hidden");
+        return;
+    }
+    unpatches.push(
+        before("createList", listModule, (args: any[]) => {
+            const sections = args[0]?.sections;
+            if (storage.hideSettings && Array.isArray(sections)) {
+                try { filterSections(sections); } catch (e) { logger.error("Filtering settings failed", e); }
+            }
+        })
+    );
+}
+
 export default {
     onLoad() {
         initStorage();
@@ -98,6 +141,7 @@ export default {
             try { patchOpener(o); } catch (e) { logger.error(`Patching ${o.fn} failed`, e); }
         }
         try { patchDispatcher(); } catch (e) { logger.error("Patching dispatcher failed", e); }
+        try { patchSettings(); } catch (e) { logger.error("Patching settings failed", e); }
     },
     onUnload() {
         for (const u of unpatches.splice(0)) {
