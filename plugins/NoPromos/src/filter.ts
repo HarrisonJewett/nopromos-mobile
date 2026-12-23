@@ -1,0 +1,63 @@
+import { storage } from "@vendetta/plugin";
+
+/**
+ * Pop-ups are opened with a name ("key") such as "PremiumUpsellActionSheet".
+ * Anything whose name contains one of these words gets blocked.
+ */
+export const DEFAULT_BLOCK = [
+    "premium", "nitro", "upsell", "paywall", "trial", "perk", "offer",
+    "quest", "orbs", "shop", "collectible", "storefront",
+    "promo", "marketing", "campaign", "spotlight", "whatsnew", "changelog",
+    "referral", "boostupsell",
+];
+
+/** Names containing these are never blocked, even if they match above. */
+export const DEFAULT_ALLOW: string[] = [];
+
+export interface SeenEntry {
+    time: number;
+    via: string;
+    key: string;
+    blocked: boolean;
+}
+
+export function initStorage() {
+    storage.blockSheets ??= true;
+    storage.blockAlerts ??= true;
+    storage.blockModals ??= true;
+    storage.starveQuests ??= true;
+    storage.notifyBlocked ??= true;
+    storage.logAll ??= false;
+    storage.extraBlock ??= "";
+    storage.extraAllow ??= "";
+    storage.seen ??= [];
+}
+
+const splitList = (s: string) =>
+    s.split(",").map(x => normalize(x)).filter(Boolean);
+
+/** Lowercase, drop separators, and remove "request" so it can't match "quest". */
+function normalize(s: string): string {
+    return String(s ?? "")
+        .toLowerCase()
+        .replace(/request/g, "")
+        .replace(/[^a-z0-9]/g, "");
+}
+
+export function shouldBlock(key: unknown): boolean {
+    if (typeof key !== "string" || !key) return false;
+    const k = normalize(key);
+    const allow = [...DEFAULT_ALLOW, ...splitList(storage.extraAllow)];
+    if (allow.some(w => k.includes(w))) return false;
+    const block = [...DEFAULT_BLOCK, ...splitList(storage.extraBlock)];
+    return block.some(w => k.includes(w));
+}
+
+const MAX_SEEN = 40;
+
+export function record(via: string, key: string, blocked: boolean) {
+    const seen: SeenEntry[] = storage.seen ?? [];
+    seen.unshift({ time: Date.now(), via, key, blocked });
+    if (seen.length > MAX_SEEN) seen.length = MAX_SEEN;
+    storage.seen = seen;
+}

@@ -1,0 +1,14 @@
+{
+    "name": "NoPromos",
+    "description": "Blocks Nitro offers, Quest promos, Orbs/Shop announcements and other promotional pop-ups.",
+    "authors": [
+        {
+            "name": "you",
+            "id": "0"
+        }
+    ],
+    "main": "src/index.ts",
+    "vendetta": {
+        "icon": "ic_block"
+    }
+}
